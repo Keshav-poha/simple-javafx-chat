@@ -20,6 +20,7 @@ public class ChatServer {
 
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {
             System.out.println("Server is ready. Press Ctrl+C to stop.");
+            System.out.println("Waiting for classmates to connect...");
 
             while (true) {
                 Socket clientSocket = serverSocket.accept();
