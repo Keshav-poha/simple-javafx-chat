@@ -29,9 +29,11 @@ public class ChatClient extends Application {
     private final TextArea chatArea = new TextArea();
     private final Label statusLabel = new Label("Not connected");
     private Button connectButton;
+    private Button disconnectButton;
     private Button sendButton;
-    private Socket socket;
-    private PrintWriter writer;
+    private volatile Socket socket;
+    private volatile PrintWriter writer;
+    private volatile boolean closeRequested;
 
     @Override
     public void start(Stage stage) {
@@ -49,6 +51,9 @@ public class ChatClient extends Application {
 
         connectButton = new Button("Connect");
         connectButton.setOnAction(event -> connectToServer());
+        disconnectButton = new Button("Disconnect");
+        disconnectButton.setDisable(true);
+        disconnectButton.setOnAction(event -> disconnect());
         sendButton = new Button("Send");
         sendButton.setDisable(true);
         sendButton.setOnAction(event -> sendMessage());
@@ -58,7 +63,7 @@ public class ChatClient extends Application {
                 new Label("Name:"), nameField,
                 new Label("Server:"), hostField);
         HBox serverRow = new HBox(8,
-                new Label("Port:"), portField, connectButton);
+                new Label("Port:"), portField, connectButton, disconnectButton);
         HBox messageRow = new HBox(8, messageField, sendButton);
         messageRow.setFillHeight(true);
         HBox.setHgrow(messageField, Priority.ALWAYS);
@@ -97,6 +102,7 @@ public class ChatClient extends Application {
         }
 
         connectButton.setDisable(true);
+        closeRequested = false;
         statusLabel.setText("Connecting...");
 
         // Keep the window free while it connects.
@@ -106,19 +112,25 @@ public class ChatClient extends Application {
     }
 
     private void openConnection(String name, String host, int port) {
+        boolean connected = false;
+        String endMessage = "The server closed the connection.";
         try {
-            socket = new Socket(host, port);
-            writer = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
+            Socket newSocket = new Socket(host, port);
+            socket = newSocket;
+            writer = new PrintWriter(newSocket.getOutputStream(), true, StandardCharsets.UTF_8);
             BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+                    new InputStreamReader(newSocket.getInputStream(), StandardCharsets.UTF_8));
             writer.println(name);
+            connected = true;
 
             Platform.runLater(() -> {
                 statusLabel.setText("Connected to " + host + ":" + port);
                 messageField.setDisable(false);
                 sendButton.setDisable(false);
+                disconnectButton.setDisable(false);
                 nameField.setDisable(true);
                 hostField.setDisable(true);
+                portField.setDisable(true);
             });
 
             String message;
@@ -128,12 +140,13 @@ public class ChatClient extends Application {
                 Platform.runLater(() -> chatArea.appendText(line + "\n"));
             }
         } catch (IOException exception) {
-            Platform.runLater(() -> {
-                statusLabel.setText("Could not connect. Check the server address.");
-                connectButton.setDisable(false);
-            });
+            endMessage = connected
+                    ? "Connection lost. You can reconnect."
+                    : "Could not connect. Check the server details.";
         } finally {
-            disconnect();
+            closeSocket();
+            String finalMessage = closeRequested ? "Not connected." : endMessage;
+            showDisconnected(finalMessage);
         }
     }
 
@@ -146,19 +159,33 @@ public class ChatClient extends Application {
     }
 
     private void disconnect() {
+        closeRequested = true;
+        closeSocket();
+    }
+
+    private void closeSocket() {
+        Socket oldSocket = socket;
+        socket = null;
+        writer = null;
         try {
-            if (socket != null) {
-                socket.close();
-                socket = null;
+            if (oldSocket != null) {
+                oldSocket.close();
             }
         } catch (IOException exception) {
-            statusLabel.setText("Disconnected.");
+            System.out.println("The chat connection could not close cleanly.");
         }
+    }
 
-        writer = null;
+    private void showDisconnected(String message) {
         Platform.runLater(() -> {
+            statusLabel.setText(message);
             messageField.setDisable(true);
             sendButton.setDisable(true);
+            disconnectButton.setDisable(true);
+            connectButton.setDisable(false);
+            nameField.setDisable(false);
+            hostField.setDisable(false);
+            portField.setDisable(false);
         });
     }
 

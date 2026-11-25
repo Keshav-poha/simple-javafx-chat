@@ -36,7 +36,8 @@ Open a terminal in this folder.
 3. Type your name, the host computer's address, and port `5000`. The port must
    match the number used to start the server. Use
    `localhost` if the server and chat window are on the same computer. Click
-   **Connect**, then send a message.
+   **Connect**, then send a message. Click **Disconnect** when you want to
+   leave and connect again later.
 
 On Windows, `ipconfig` can show the host computer's Wi-Fi address. The host
 computer may ask to let Java through its firewall. Press Ctrl+C in the server
