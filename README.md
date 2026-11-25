@@ -46,5 +46,6 @@ terminal when the chat is done.
 ## The files
 
 - `ChatClient.java` is the window and the part that sends messages.
-- `ChatServer.java` is the program that passes messages to the room.
+- `ChatServer.java` passes messages around and tells the room when someone
+  leaves.
 - `pom.xml` tells Maven which Java and JavaFX versions to use.

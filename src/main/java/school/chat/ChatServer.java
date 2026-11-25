@@ -55,12 +55,13 @@ public class ChatServer {
 
     private static void talkToClient(Socket clientSocket) {
         PrintWriter writer = null;
+        String name = null;
 
         try (Socket socket = clientSocket;
              BufferedReader reader = new BufferedReader(
                      new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
             writer = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
-            String name = reader.readLine();
+            name = reader.readLine();
 
             if (name == null || name.isBlank()) {
                 return;
@@ -81,7 +82,6 @@ public class ChatServer {
                 }
             }
 
-            shareMessage("* " + name + " left the chat *");
         } catch (IOException exception) {
             System.out.println("A chat connection ended.");
         } finally {
@@ -89,6 +89,9 @@ public class ChatServer {
                 synchronized (writers) {
                     writers.remove(writer);
                 }
+            }
+            if (name != null && !name.isBlank()) {
+                shareMessage("* " + name + " left the chat *");
             }
         }
     }
