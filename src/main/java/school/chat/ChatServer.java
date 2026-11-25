@@ -7,12 +7,15 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ChatServer {
     private static final int DEFAULT_PORT = 5000;
     private static final int HISTORY_LIMIT = 20;
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     // The people in the room.
     private static final List<PrintWriter> writers = new ArrayList<>();
     private static final List<String> recentMessages = new ArrayList<>();
@@ -91,6 +94,7 @@ public class ChatServer {
     }
 
     private static void shareMessage(String message) {
+        message = "[" + LocalTime.now().format(TIME_FORMAT) + "] " + message;
         // Keep the room list in order.
         synchronized (writers) {
             recentMessages.add(message);

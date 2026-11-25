@@ -12,7 +12,7 @@ the same Wi-Fi. One computer runs the server, and everyone else connects to it.
 The window is made with JavaFX buttons, text boxes and a chat area. The chat
 messages travel through a basic Java socket. The server gives each person a
 thread so everyone can chat at the same time. It also keeps the last 20 chat
-lines so a person who joins late can catch up.
+lines so a person who joins late can catch up. Each line has the time it arrived.
 
 Messages are plain text and there is no encryption. Use it as a class project,
 not for private messages.
