@@ -23,7 +23,7 @@ Open a terminal in this folder.
 1. On the computer hosting the chat, run:
 
    ```text
-   mvn compile exec:java -Dexec.mainClass=school.chat.ChatServer
+   mvn compile exec:java -Dexec.mainClass=school.chat.ChatServer -Dexec.args="5000"
    ```
 
 2. On each computer, open another terminal here and run:
@@ -32,7 +32,8 @@ Open a terminal in this folder.
    mvn javafx:run
    ```
 
-3. Type your name, the host computer's address, and port `5000`. Use
+3. Type your name, the host computer's address, and port `5000`. The port must
+   match the number used to start the server. Use
    `localhost` if the server and chat window are on the same computer. Click
    **Connect**, then send a message.
 

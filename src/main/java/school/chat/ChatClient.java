@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 public class ChatClient extends Application {
     private final TextField nameField = new TextField("Student");
     private final TextField hostField = new TextField("localhost");
+    private final TextField portField = new TextField("5000");
     private final TextField messageField = new TextField();
     private final TextArea chatArea = new TextArea();
     private final Label statusLabel = new Label("Not connected");
@@ -38,6 +39,7 @@ public class ChatClient extends Application {
 
         nameField.setPromptText("Your name");
         hostField.setPromptText("Server address");
+        portField.setPromptText("Port");
         messageField.setPromptText("Write a message");
         messageField.setDisable(true);
 
@@ -54,12 +56,14 @@ public class ChatClient extends Application {
 
         HBox connectionRow = new HBox(8,
                 new Label("Name:"), nameField,
-                new Label("Server:"), hostField, connectButton);
+                new Label("Server:"), hostField);
+        HBox serverRow = new HBox(8,
+                new Label("Port:"), portField, connectButton);
         HBox messageRow = new HBox(8, messageField, sendButton);
         messageRow.setFillHeight(true);
         HBox.setHgrow(messageField, Priority.ALWAYS);
 
-        VBox top = new VBox(8, connectionRow, statusLabel);
+        VBox top = new VBox(8, connectionRow, serverRow, statusLabel);
         BorderPane layout = new BorderPane();
         layout.setTop(top);
         layout.setCenter(chatArea);
@@ -74,9 +78,21 @@ public class ChatClient extends Application {
     private void connectToServer() {
         String name = nameField.getText().trim();
         String host = hostField.getText().trim();
+        int port;
 
-        if (name.isEmpty() || host.isEmpty()) {
-            statusLabel.setText("Enter your name and the server address.");
+        if (name.isEmpty() || host.isEmpty() || portField.getText().isBlank()) {
+            statusLabel.setText("Enter your name, server address, and port.");
+            return;
+        }
+
+        try {
+            port = Integer.parseInt(portField.getText().trim());
+            if (port < 1 || port > 65535) {
+                statusLabel.setText("Port must be between 1 and 65535.");
+                return;
+            }
+        } catch (NumberFormatException exception) {
+            statusLabel.setText("Port must be a whole number.");
             return;
         }
 
@@ -84,21 +100,21 @@ public class ChatClient extends Application {
         statusLabel.setText("Connecting...");
 
         // Keep the window free while it connects.
-        Thread connectionThread = new Thread(() -> openConnection(name, host));
+        Thread connectionThread = new Thread(() -> openConnection(name, host, port));
         connectionThread.setDaemon(true);
         connectionThread.start();
     }
 
-    private void openConnection(String name, String host) {
+    private void openConnection(String name, String host, int port) {
         try {
-            socket = new Socket(host, 5000);
+            socket = new Socket(host, port);
             writer = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
             BufferedReader reader = new BufferedReader(
                     new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             writer.println(name);
 
             Platform.runLater(() -> {
-                statusLabel.setText("Connected to " + host + ":5000");
+                statusLabel.setText("Connected to " + host + ":" + port);
                 messageField.setDisable(false);
                 sendButton.setDisable(false);
                 nameField.setDisable(true);

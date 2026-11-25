@@ -11,14 +11,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ChatServer {
-    private static final int PORT = 5000;
+    private static final int DEFAULT_PORT = 5000;
     // The people in the room.
     private static final List<PrintWriter> writers = new ArrayList<>();
 
     public static void main(String[] args) {
-        System.out.println("Chat server is starting on port " + PORT + "...");
+        int port = DEFAULT_PORT;
+        if (args.length > 0) {
+            try {
+                port = Integer.parseInt(args[0]);
+                if (port < 1 || port > 65535) {
+                    System.out.println("Port must be between 1 and 65535.");
+                    return;
+                }
+            } catch (NumberFormatException exception) {
+                System.out.println("Please enter a whole-number port.");
+                return;
+            }
+        }
 
-        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
+        System.out.println("Chat server is starting on port " + port + "...");
+
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Server is ready. Press Ctrl+C to stop.");
             System.out.println("Waiting for classmates to connect...");
 
