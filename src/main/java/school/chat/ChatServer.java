@@ -12,8 +12,10 @@ import java.util.List;
 
 public class ChatServer {
     private static final int DEFAULT_PORT = 5000;
+    private static final int HISTORY_LIMIT = 20;
     // The people in the room.
     private static final List<PrintWriter> writers = new ArrayList<>();
+    private static final List<String> recentMessages = new ArrayList<>();
 
     public static void main(String[] args) {
         int port = DEFAULT_PORT;
@@ -63,6 +65,9 @@ public class ChatServer {
 
             synchronized (writers) {
                 writers.add(writer);
+                for (String oldMessage : recentMessages) {
+                    writer.println(oldMessage);
+                }
             }
             shareMessage("* " + name + " joined the chat *");
 
@@ -88,6 +93,11 @@ public class ChatServer {
     private static void shareMessage(String message) {
         // Keep the room list in order.
         synchronized (writers) {
+            recentMessages.add(message);
+            if (recentMessages.size() > HISTORY_LIMIT) {
+                recentMessages.remove(0);
+            }
+
             for (PrintWriter writer : writers) {
                 writer.println(message);
             }
